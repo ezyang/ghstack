@@ -1747,13 +1747,22 @@ is closed (likely due to being merged).  Please rebase to upstream and try again
                 update_msg,
                 initial=previous_head is None,
             )
+            head_msg += "\n\n[ghstack-poisoned]"
+            _, _, trailers = ghstack.trailers.parse_message(diff.summary)
+            coauthors = [
+                line
+                for line in trailers.splitlines()
+                if line.lower().startswith("co-authored-by:")
+            ]
+            if coauthors:
+                head_msg += "\n\n" + "\n".join(coauthors)
             new_head = GitCommitHash(
                 await self.sh.agit(
                     "commit-tree",
                     *(await ghstack.gpg_sign.gpg_args_if_necessary(self.sh)),
                     *head_args,
                     diff.tree,
-                    input="{}\n\n[ghstack-poisoned]".format(head_msg),
+                    input=head_msg,
                 )
             )
             if self.direct:

@@ -7,7 +7,9 @@ await write_file_and_add("file1.txt", "A")
 await git(
     "commit",
     "-m",
-    "Commit 1\n\nThis is my first commit",
+    "Commit 1\n\nThis is my first commit\n\n"
+    "Co-authored-by: Ada <ada@example.com>\n"
+    "Co-Authored-By: Ben <ben@example.com>",
     env={
         "GIT_AUTHOR_NAME": "Ben Bitdiddle",
         "GIT_AUTHOR_EMAIL": "benbitdiddle@example.com",
@@ -28,6 +30,18 @@ assert_expected_inline(
     """\
 Author: Ben Bitdiddle <benbitdiddle@example.com>
 Committer: C O Mitter <committer@example.com>""",
+)
+
+assert_expected_inline(
+    await git(
+        "log",
+        "--format=%(trailers:key=Co-authored-by)",
+        "-n1",
+        "origin/gh/ezyang/1/head",
+    ),
+    """\
+Co-authored-by: Ada <ada@example.com>
+Co-Authored-By: Ben <ben@example.com>""",
 )
 
 ok()
